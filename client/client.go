@@ -9,32 +9,54 @@ import (
 	"log"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
 func put(msgHandler *messages.MessageHandler, fileName string) int {
 	fmt.Println("PUT", fileName)
 
-	// Get file size and make sure it exists
+	// Check file exists and get size
 	info, err := os.Stat(fileName)
 	if err != nil {
-		log.Fatalln(err)
+		log.Println(err)
+		return 1
 	}
 
-	// Tell the server we want to store this file
-	msgHandler.SendStorageRequest(fileName, uint64(info.Size()))
+	// Pre-compute MD5 checksum
+	file, err := os.Open(fileName)
+	if err != nil {
+		log.Println(err)
+		return 1
+	}
+	hash := md5.New()
+	if _, err := io.Copy(hash, file); err != nil {
+		log.Println(err)
+		file.Close()
+		return 1
+	}
+	file.Close()
+	checksum := hash.Sum(nil)
+
+	// Send storage request with base name, size, and checksum
+	baseName := filepath.Base(fileName)
+	msgHandler.SendStorageRequest(baseName, uint64(info.Size()), checksum)
+
+	// Wait for server to confirm it is ready
 	if ok, _ := msgHandler.ReceiveResponse(); !ok {
 		return 1
 	}
 
-	file, _ := os.Open(fileName)
-	md5 := md5.New()
-	w := io.MultiWriter(msgHandler, md5)
-	io.CopyN(w, file, info.Size()) // Checksum and transfer file at same time
+	// Stream the file data
+	file, err = os.Open(fileName)
+	if err != nil {
+		log.Println(err)
+		return 1
+	}
+	io.CopyN(msgHandler, file, info.Size())
 	file.Close()
 
-	checksum := md5.Sum(nil)
-	msgHandler.SendChecksumVerification(checksum)
+	// Wait for server's final success/failure response
 	if ok, _ := msgHandler.ReceiveResponse(); !ok {
 		return 1
 	}
@@ -43,34 +65,40 @@ func put(msgHandler *messages.MessageHandler, fileName string) int {
 	return 0
 }
 
-func get(msgHandler *messages.MessageHandler, fileName string) int {
+func get(msgHandler *messages.MessageHandler, fileName string, dir string) int {
 	fmt.Println("GET", fileName)
 
-	file, err := os.OpenFile(fileName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0666)
+	// Ask the server for the file
+	msgHandler.SendRetrievalRequest(fileName)
+
+	// Wait for server's response (includes size and checksum)
+	ok, _, size, serverChecksum := msgHandler.ReceiveRetrievalResponse()
+	if !ok {
+		return 1
+	}
+
+	// Create the output file only after server confirmed it exists
+	outputPath := filepath.Join(dir, fileName)
+	file, err := os.OpenFile(outputPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0666)
 	if err != nil {
 		log.Println(err)
 		return 1
 	}
 
-	msgHandler.SendRetrievalRequest(fileName)
-	ok, _, size := msgHandler.ReceiveRetrievalResponse()
-	if !ok {
-		return 1
-	}
-
-	md5 := md5.New()
-	w := io.MultiWriter(file, md5)
+	// Receive file data, computing checksum as we go
+	hash := md5.New()
+	w := io.MultiWriter(file, hash)
 	io.CopyN(w, msgHandler, int64(size))
 	file.Close()
 
-	clientCheck := md5.Sum(nil)
-	checkMsg, _ := msgHandler.Receive()
-	serverCheck := checkMsg.GetChecksum().Checksum
-
-	if util.VerifyChecksum(serverCheck, clientCheck) {
-		log.Println("Successfully retrieved file.")
+	// Verify checksum
+	clientChecksum := hash.Sum(nil)
+	if util.VerifyChecksum(serverChecksum, clientChecksum) {
+		fmt.Println("Successfully retrieved file.")
 	} else {
-		log.Println("FAILED to retrieve file. Invalid checksum.")
+		fmt.Println("FAILED to retrieve file. Checksum mismatch.")
+		os.Remove(outputPath)
+		return 1
 	}
 
 	return 0
@@ -102,15 +130,10 @@ func main() {
 	if len(os.Args) >= 5 {
 		dir = os.Args[4]
 	}
-	openDir, err := os.Open(dir)
-	if err != nil {
-		log.Fatalln(err)
-	}
-	openDir.Close()
 
 	if action == "put" {
 		os.Exit(put(msgHandler, fileName))
 	} else if action == "get" {
-		os.Exit(get(msgHandler, fileName))
+		os.Exit(get(msgHandler, fileName, dir))
 	}
 }

@@ -1,10 +1,13 @@
 
 all: bin/client bin/server
 
-bin/client: client/client.go messages/message_handler.go util/util.go
+proto:
+	cd proto && bash build.sh
+
+bin/client: client/client.go messages/message_handler.go messages/messages.pb.go util/util.go
 	go build -o bin/client client/client.go
 
-bin/server: server/server.go messages/message_handler.go util/util.go
+bin/server: server/server.go messages/message_handler.go messages/messages.pb.go util/util.go
 	go build -o bin/server server/server.go
 
 clean:
