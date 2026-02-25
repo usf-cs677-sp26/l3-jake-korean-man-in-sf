@@ -82,43 +82,44 @@ All messages are wrapped in a `Wrapper` oneof and framed with an 8-byte little-e
 
 ## Benchmark Results
 
-Tested locally with 100,000 log lines, chunk size = 1000 lines.
+Tested on the orion cluster with a 10.9M line log file (~1.6 GB), chunk size = 1000 lines.
 
 | Servers | File Read | Distribute | Collect | Total Time | Throughput |
 |---------|-----------|------------|---------|------------|------------|
-| 1 | 78.6ms | 92.2ms | 0.2ms | 96.0ms | 1,042,139 lines/sec |
-| 2 | 7.5ms | 18.0ms | 0.2ms | 22.1ms | 4,517,077 lines/sec |
-| 4 | 9.0ms | 12.7ms | 0.3ms | 18.3ms | 5,456,555 lines/sec |
-| 8 | 10.7ms | 11.1ms | 0.4ms | 19.1ms | 5,233,855 lines/sec |
+| 1 (orion01) | 17.3s | 17.4s | 0.9ms | 17.4s | 629K lines/sec |
+| 2 (orion01-02) | 13.1s | 13.2s | 1.0ms | 13.3s | 825K lines/sec |
+| 4 (orion01-04) | 9.3s | 9.5s | 1.5ms | 9.5s | 1,156K lines/sec |
+| 8 (orion01-08) | 9.3s | 9.5s | 1.5ms | 9.5s | 1,155K lines/sec |
 
 ### 1. Comparison with Previous Log Analyzer
 
-The single-server distributed version (~1M lines/sec) has higher overhead than a purely local in-process log analyzer would, due to protobuf serialization, TCP transmission, and the synchronous send-then-wait-for-ack pattern per chunk. However, at 2 servers the throughput jumps to ~4.5M lines/sec because the client sends to both servers in parallel via separate goroutines, effectively overlapping network I/O and server-side processing.
+The single-server distributed version (~629K lines/sec) has higher overhead than a purely local in-process log analyzer would, due to protobuf serialization, TCP transmission, and the synchronous send-then-wait-for-ack pattern per chunk. However, scaling to 4 servers brings throughput to ~1.16M lines/sec (1.8x speedup) because the client sends to all servers in parallel via separate goroutines, effectively overlapping network I/O and server-side processing.
 
-The key advantage of the distributed approach is **horizontal scalability**: as log files grow to millions or billions of lines, we can add more servers across the cluster rather than being bottlenecked by a single machine's CPU or memory.
+The key advantage of the distributed approach is **horizontal scalability**: with a 10.9M line log file, we reduced processing time from 17.4s to 9.5s simply by adding more servers. For even larger files, this approach allows scaling across an entire cluster.
 
 ### 2. Breaking Point for Scaling Out
 
-With 100K lines on localhost, the breaking point is around **4 servers**:
+On the orion cluster with 10.9M lines, the breaking point is at **4 servers**:
 
-- 1 → 2 servers: **4.3x speedup** (parallel dispatch eliminates the single-server bottleneck)
-- 2 → 4 servers: **1.2x speedup** (diminishing returns)
-- 4 → 8 servers: **0.96x** (slightly slower — overhead exceeds benefit)
+- 1 → 2 servers: **1.3x speedup** (17.4s → 13.3s)
+- 2 → 4 servers: **1.4x speedup** (13.3s → 9.5s)
+- 4 → 8 servers: **1.0x — no improvement** (9.5s → 9.5s)
 
-On localhost, the bottleneck shifts from server processing to:
-1. **Serialization overhead**: protobuf marshaling/unmarshaling for each 1000-line chunk
-2. **Connection management**: more TCP connections means more goroutine scheduling and context switching
-3. **Collect phase**: aggregating results from 8 servers takes ~2x longer than from 2 servers
+At 4+ servers, the bottleneck is the **client-side file I/O**: reading the log file from NFS takes ~9.3s regardless of how many servers are available. The distribute time nearly equals the file read time, meaning we are fully I/O-bound. Adding more servers cannot help because the client cannot produce tasks faster than it can read the file.
 
-On a real cluster with network latency and separate physical machines, we'd expect the breaking point to shift higher, since each server has dedicated CPU/memory resources.
+Contributing factors:
+1. **NFS file read latency**: the log file is read over NFS, which is slower than local disk
+2. **Synchronous send-then-ack**: each goroutine waits for a `LogResult` response before sending the next task, adding round-trip latency per chunk
+3. **Single-reader bottleneck**: only one goroutine reads the file, so file I/O cannot be parallelized
 
 ### 3. Proposed Improvements
 
-- **Streaming tasks without waiting for acks**: currently the client waits for a `LogResult` ack per task before sending the next one (to the same server). Pipelining — sending multiple tasks before reading acks — would increase throughput significantly.
-- **Adaptive chunk sizing**: smaller chunks (100 lines) improve load balancing but increase overhead; larger chunks (10,000 lines) reduce overhead but risk uneven distribution. An adaptive scheme could tune chunk size based on server response times.
-- **Compression**: compressing log line batches before transmission would reduce network bandwidth usage, especially on real cluster networks.
+- **Streaming tasks without waiting for acks**: currently the client waits for a `LogResult` ack per task before sending the next one (to the same server). Pipelining — sending multiple tasks before reading acks — would increase throughput significantly by overlapping network I/O.
+- **Parallel file reading**: split the file into byte-range segments and have multiple goroutines read different portions concurrently, feeding tasks to servers in parallel.
+- **Larger chunk sizes**: increasing from 1,000 to 10,000 lines per chunk would reduce the number of round-trips by 10x, lowering per-chunk overhead.
+- **Compression**: compressing log line batches before transmission would reduce network bandwidth usage, especially beneficial over NFS.
 - **Work stealing**: instead of static round-robin, let idle servers pull tasks from a shared queue, which handles heterogeneous server performance better.
-- **Connection pooling**: reuse TCP connections across multiple analysis runs rather than establishing new connections each time.
+- **Local file caching**: pre-copy the log file to each server's local disk to eliminate NFS read overhead entirely.
 
 ---
 
