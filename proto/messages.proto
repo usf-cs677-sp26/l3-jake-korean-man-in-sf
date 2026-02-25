@@ -26,6 +26,29 @@ message RetrievalResponse {
     bytes checksum = 3;
 }
 
+// Log analysis messages
+
+message LogTask {
+    uint64 task_id = 1;
+    repeated string lines = 2;
+}
+
+message LogResult {
+    uint64 task_id = 1;
+    map<string, uint64> level_counts = 2;
+    map<string, uint64> source_counts = 3;
+    uint64 total_lines = 4;
+}
+
+message ResultRequest {
+}
+
+message ResultResponse {
+    map<string, uint64> level_counts = 1;
+    map<string, uint64> source_counts = 2;
+    uint64 total_lines = 3;
+}
+
 message Wrapper {
     oneof msg {
         Response response = 1;
@@ -33,5 +56,9 @@ message Wrapper {
         RetrievalRequest retrieval_req = 3;
         RetrievalResponse retrieval_resp = 4;
         ChecksumVerification checksum = 5;
+        LogTask log_task = 6;
+        LogResult log_result = 7;
+        ResultRequest result_req = 8;
+        ResultResponse result_resp = 9;
     }
 }

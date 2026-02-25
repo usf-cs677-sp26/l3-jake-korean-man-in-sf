@@ -150,3 +150,46 @@ func (m *MessageHandler) ReceiveRetrievalResponse() (bool, string, uint64, []byt
 	log.Println(rr.Message)
 	return rr.Ok, rr.Message, resp.GetRetrievalResp().Size, resp.GetRetrievalResp().Checksum
 }
+
+// Log analysis message helpers
+
+func (m *MessageHandler) SendLogTask(taskID uint64, lines []string) error {
+	msg := LogTask{TaskId: taskID, Lines: lines}
+	wrapper := &Wrapper{
+		Msg: &Wrapper_LogTask{LogTask: &msg},
+	}
+	return m.Send(wrapper)
+}
+
+func (m *MessageHandler) SendLogResult(taskID uint64, levelCounts map[string]uint64, sourceCounts map[string]uint64, totalLines uint64) error {
+	msg := LogResult{
+		TaskId:       taskID,
+		LevelCounts:  levelCounts,
+		SourceCounts: sourceCounts,
+		TotalLines:   totalLines,
+	}
+	wrapper := &Wrapper{
+		Msg: &Wrapper_LogResult{LogResult: &msg},
+	}
+	return m.Send(wrapper)
+}
+
+func (m *MessageHandler) SendResultRequest() error {
+	msg := ResultRequest{}
+	wrapper := &Wrapper{
+		Msg: &Wrapper_ResultReq{ResultReq: &msg},
+	}
+	return m.Send(wrapper)
+}
+
+func (m *MessageHandler) SendResultResponse(levelCounts map[string]uint64, sourceCounts map[string]uint64, totalLines uint64) error {
+	msg := ResultResponse{
+		LevelCounts:  levelCounts,
+		SourceCounts: sourceCounts,
+		TotalLines:   totalLines,
+	}
+	wrapper := &Wrapper{
+		Msg: &Wrapper_ResultResp{ResultResp: &msg},
+	}
+	return m.Send(wrapper)
+}

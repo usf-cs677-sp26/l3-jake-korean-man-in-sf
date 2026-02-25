@@ -281,6 +281,222 @@ func (x *RetrievalResponse) GetChecksum() []byte {
 	return nil
 }
 
+type LogTask struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        uint64                 `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	Lines         []string               `protobuf:"bytes,2,rep,name=lines,proto3" json:"lines,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogTask) Reset() {
+	*x = LogTask{}
+	mi := &file_messages_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogTask) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogTask) ProtoMessage() {}
+
+func (x *LogTask) ProtoReflect() protoreflect.Message {
+	mi := &file_messages_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogTask.ProtoReflect.Descriptor instead.
+func (*LogTask) Descriptor() ([]byte, []int) {
+	return file_messages_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *LogTask) GetTaskId() uint64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *LogTask) GetLines() []string {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
+type LogResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TaskId        uint64                 `protobuf:"varint,1,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	LevelCounts   map[string]uint64      `protobuf:"bytes,2,rep,name=level_counts,json=levelCounts,proto3" json:"level_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	SourceCounts  map[string]uint64      `protobuf:"bytes,3,rep,name=source_counts,json=sourceCounts,proto3" json:"source_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	TotalLines    uint64                 `protobuf:"varint,4,opt,name=total_lines,json=totalLines,proto3" json:"total_lines,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogResult) Reset() {
+	*x = LogResult{}
+	mi := &file_messages_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogResult) ProtoMessage() {}
+
+func (x *LogResult) ProtoReflect() protoreflect.Message {
+	mi := &file_messages_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogResult.ProtoReflect.Descriptor instead.
+func (*LogResult) Descriptor() ([]byte, []int) {
+	return file_messages_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *LogResult) GetTaskId() uint64 {
+	if x != nil {
+		return x.TaskId
+	}
+	return 0
+}
+
+func (x *LogResult) GetLevelCounts() map[string]uint64 {
+	if x != nil {
+		return x.LevelCounts
+	}
+	return nil
+}
+
+func (x *LogResult) GetSourceCounts() map[string]uint64 {
+	if x != nil {
+		return x.SourceCounts
+	}
+	return nil
+}
+
+func (x *LogResult) GetTotalLines() uint64 {
+	if x != nil {
+		return x.TotalLines
+	}
+	return 0
+}
+
+type ResultRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResultRequest) Reset() {
+	*x = ResultRequest{}
+	mi := &file_messages_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResultRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResultRequest) ProtoMessage() {}
+
+func (x *ResultRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_messages_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResultRequest.ProtoReflect.Descriptor instead.
+func (*ResultRequest) Descriptor() ([]byte, []int) {
+	return file_messages_proto_rawDescGZIP(), []int{7}
+}
+
+type ResultResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LevelCounts   map[string]uint64      `protobuf:"bytes,1,rep,name=level_counts,json=levelCounts,proto3" json:"level_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	SourceCounts  map[string]uint64      `protobuf:"bytes,2,rep,name=source_counts,json=sourceCounts,proto3" json:"source_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	TotalLines    uint64                 `protobuf:"varint,3,opt,name=total_lines,json=totalLines,proto3" json:"total_lines,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResultResponse) Reset() {
+	*x = ResultResponse{}
+	mi := &file_messages_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResultResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResultResponse) ProtoMessage() {}
+
+func (x *ResultResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_messages_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResultResponse.ProtoReflect.Descriptor instead.
+func (*ResultResponse) Descriptor() ([]byte, []int) {
+	return file_messages_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ResultResponse) GetLevelCounts() map[string]uint64 {
+	if x != nil {
+		return x.LevelCounts
+	}
+	return nil
+}
+
+func (x *ResultResponse) GetSourceCounts() map[string]uint64 {
+	if x != nil {
+		return x.SourceCounts
+	}
+	return nil
+}
+
+func (x *ResultResponse) GetTotalLines() uint64 {
+	if x != nil {
+		return x.TotalLines
+	}
+	return 0
+}
+
 type Wrapper struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Msg:
@@ -290,6 +506,10 @@ type Wrapper struct {
 	//	*Wrapper_RetrievalReq
 	//	*Wrapper_RetrievalResp
 	//	*Wrapper_Checksum
+	//	*Wrapper_LogTask
+	//	*Wrapper_LogResult
+	//	*Wrapper_ResultReq
+	//	*Wrapper_ResultResp
 	Msg           isWrapper_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -297,7 +517,7 @@ type Wrapper struct {
 
 func (x *Wrapper) Reset() {
 	*x = Wrapper{}
-	mi := &file_messages_proto_msgTypes[5]
+	mi := &file_messages_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -309,7 +529,7 @@ func (x *Wrapper) String() string {
 func (*Wrapper) ProtoMessage() {}
 
 func (x *Wrapper) ProtoReflect() protoreflect.Message {
-	mi := &file_messages_proto_msgTypes[5]
+	mi := &file_messages_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -322,7 +542,7 @@ func (x *Wrapper) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Wrapper.ProtoReflect.Descriptor instead.
 func (*Wrapper) Descriptor() ([]byte, []int) {
-	return file_messages_proto_rawDescGZIP(), []int{5}
+	return file_messages_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Wrapper) GetMsg() isWrapper_Msg {
@@ -377,6 +597,42 @@ func (x *Wrapper) GetChecksum() *ChecksumVerification {
 	return nil
 }
 
+func (x *Wrapper) GetLogTask() *LogTask {
+	if x != nil {
+		if x, ok := x.Msg.(*Wrapper_LogTask); ok {
+			return x.LogTask
+		}
+	}
+	return nil
+}
+
+func (x *Wrapper) GetLogResult() *LogResult {
+	if x != nil {
+		if x, ok := x.Msg.(*Wrapper_LogResult); ok {
+			return x.LogResult
+		}
+	}
+	return nil
+}
+
+func (x *Wrapper) GetResultReq() *ResultRequest {
+	if x != nil {
+		if x, ok := x.Msg.(*Wrapper_ResultReq); ok {
+			return x.ResultReq
+		}
+	}
+	return nil
+}
+
+func (x *Wrapper) GetResultResp() *ResultResponse {
+	if x != nil {
+		if x, ok := x.Msg.(*Wrapper_ResultResp); ok {
+			return x.ResultResp
+		}
+	}
+	return nil
+}
+
 type isWrapper_Msg interface {
 	isWrapper_Msg()
 }
@@ -401,6 +657,22 @@ type Wrapper_Checksum struct {
 	Checksum *ChecksumVerification `protobuf:"bytes,5,opt,name=checksum,proto3,oneof"`
 }
 
+type Wrapper_LogTask struct {
+	LogTask *LogTask `protobuf:"bytes,6,opt,name=log_task,json=logTask,proto3,oneof"`
+}
+
+type Wrapper_LogResult struct {
+	LogResult *LogResult `protobuf:"bytes,7,opt,name=log_result,json=logResult,proto3,oneof"`
+}
+
+type Wrapper_ResultReq struct {
+	ResultReq *ResultRequest `protobuf:"bytes,8,opt,name=result_req,json=resultReq,proto3,oneof"`
+}
+
+type Wrapper_ResultResp struct {
+	ResultResp *ResultResponse `protobuf:"bytes,9,opt,name=result_resp,json=resultResp,proto3,oneof"`
+}
+
 func (*Wrapper_Response) isWrapper_Msg() {}
 
 func (*Wrapper_StorageReq) isWrapper_Msg() {}
@@ -410,6 +682,14 @@ func (*Wrapper_RetrievalReq) isWrapper_Msg() {}
 func (*Wrapper_RetrievalResp) isWrapper_Msg() {}
 
 func (*Wrapper_Checksum) isWrapper_Msg() {}
+
+func (*Wrapper_LogTask) isWrapper_Msg() {}
+
+func (*Wrapper_LogResult) isWrapper_Msg() {}
+
+func (*Wrapper_ResultReq) isWrapper_Msg() {}
+
+func (*Wrapper_ResultResp) isWrapper_Msg() {}
 
 var File_messages_proto protoreflect.FileDescriptor
 
@@ -430,14 +710,49 @@ const file_messages_proto_rawDesc = "" +
 	"\x11RetrievalResponse\x12\x1d\n" +
 	"\x04resp\x18\x01 \x01(\v2\t.ResponseR\x04resp\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x04R\x04size\x12\x1a\n" +
-	"\bchecksum\x18\x03 \x01(\fR\bchecksum\"\x99\x02\n" +
+	"\bchecksum\x18\x03 \x01(\fR\bchecksum\"8\n" +
+	"\aLogTask\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\x04R\x06taskId\x12\x14\n" +
+	"\x05lines\x18\x02 \x03(\tR\x05lines\"\xc9\x02\n" +
+	"\tLogResult\x12\x17\n" +
+	"\atask_id\x18\x01 \x01(\x04R\x06taskId\x12>\n" +
+	"\flevel_counts\x18\x02 \x03(\v2\x1b.LogResult.LevelCountsEntryR\vlevelCounts\x12A\n" +
+	"\rsource_counts\x18\x03 \x03(\v2\x1c.LogResult.SourceCountsEntryR\fsourceCounts\x12\x1f\n" +
+	"\vtotal_lines\x18\x04 \x01(\x04R\n" +
+	"totalLines\x1a>\n" +
+	"\x10LevelCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\x1a?\n" +
+	"\x11SourceCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\x0f\n" +
+	"\rResultRequest\"\xbf\x02\n" +
+	"\x0eResultResponse\x12C\n" +
+	"\flevel_counts\x18\x01 \x03(\v2 .ResultResponse.LevelCountsEntryR\vlevelCounts\x12F\n" +
+	"\rsource_counts\x18\x02 \x03(\v2!.ResultResponse.SourceCountsEntryR\fsourceCounts\x12\x1f\n" +
+	"\vtotal_lines\x18\x03 \x01(\x04R\n" +
+	"totalLines\x1a>\n" +
+	"\x10LevelCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\x1a?\n" +
+	"\x11SourceCountsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\xd2\x03\n" +
 	"\aWrapper\x12'\n" +
 	"\bresponse\x18\x01 \x01(\v2\t.ResponseH\x00R\bresponse\x122\n" +
 	"\vstorage_req\x18\x02 \x01(\v2\x0f.StorageRequestH\x00R\n" +
 	"storageReq\x128\n" +
 	"\rretrieval_req\x18\x03 \x01(\v2\x11.RetrievalRequestH\x00R\fretrievalReq\x12;\n" +
 	"\x0eretrieval_resp\x18\x04 \x01(\v2\x12.RetrievalResponseH\x00R\rretrievalResp\x123\n" +
-	"\bchecksum\x18\x05 \x01(\v2\x15.ChecksumVerificationH\x00R\bchecksumB\x05\n" +
+	"\bchecksum\x18\x05 \x01(\v2\x15.ChecksumVerificationH\x00R\bchecksum\x12%\n" +
+	"\blog_task\x18\x06 \x01(\v2\b.LogTaskH\x00R\alogTask\x12+\n" +
+	"\n" +
+	"log_result\x18\a \x01(\v2\n" +
+	".LogResultH\x00R\tlogResult\x12/\n" +
+	"\n" +
+	"result_req\x18\b \x01(\v2\x0e.ResultRequestH\x00R\tresultReq\x122\n" +
+	"\vresult_resp\x18\t \x01(\v2\x0f.ResultResponseH\x00R\n" +
+	"resultRespB\x05\n" +
 	"\x03msgB\fZ\n" +
 	"./messagesb\x06proto3"
 
@@ -453,27 +768,43 @@ func file_messages_proto_rawDescGZIP() []byte {
 	return file_messages_proto_rawDescData
 }
 
-var file_messages_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_messages_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_messages_proto_goTypes = []any{
 	(*StorageRequest)(nil),       // 0: StorageRequest
 	(*RetrievalRequest)(nil),     // 1: RetrievalRequest
 	(*ChecksumVerification)(nil), // 2: ChecksumVerification
 	(*Response)(nil),             // 3: Response
 	(*RetrievalResponse)(nil),    // 4: RetrievalResponse
-	(*Wrapper)(nil),              // 5: Wrapper
+	(*LogTask)(nil),              // 5: LogTask
+	(*LogResult)(nil),            // 6: LogResult
+	(*ResultRequest)(nil),        // 7: ResultRequest
+	(*ResultResponse)(nil),       // 8: ResultResponse
+	(*Wrapper)(nil),              // 9: Wrapper
+	nil,                          // 10: LogResult.LevelCountsEntry
+	nil,                          // 11: LogResult.SourceCountsEntry
+	nil,                          // 12: ResultResponse.LevelCountsEntry
+	nil,                          // 13: ResultResponse.SourceCountsEntry
 }
 var file_messages_proto_depIdxs = []int32{
-	3, // 0: RetrievalResponse.resp:type_name -> Response
-	3, // 1: Wrapper.response:type_name -> Response
-	0, // 2: Wrapper.storage_req:type_name -> StorageRequest
-	1, // 3: Wrapper.retrieval_req:type_name -> RetrievalRequest
-	4, // 4: Wrapper.retrieval_resp:type_name -> RetrievalResponse
-	2, // 5: Wrapper.checksum:type_name -> ChecksumVerification
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	3,  // 0: RetrievalResponse.resp:type_name -> Response
+	10, // 1: LogResult.level_counts:type_name -> LogResult.LevelCountsEntry
+	11, // 2: LogResult.source_counts:type_name -> LogResult.SourceCountsEntry
+	12, // 3: ResultResponse.level_counts:type_name -> ResultResponse.LevelCountsEntry
+	13, // 4: ResultResponse.source_counts:type_name -> ResultResponse.SourceCountsEntry
+	3,  // 5: Wrapper.response:type_name -> Response
+	0,  // 6: Wrapper.storage_req:type_name -> StorageRequest
+	1,  // 7: Wrapper.retrieval_req:type_name -> RetrievalRequest
+	4,  // 8: Wrapper.retrieval_resp:type_name -> RetrievalResponse
+	2,  // 9: Wrapper.checksum:type_name -> ChecksumVerification
+	5,  // 10: Wrapper.log_task:type_name -> LogTask
+	6,  // 11: Wrapper.log_result:type_name -> LogResult
+	7,  // 12: Wrapper.result_req:type_name -> ResultRequest
+	8,  // 13: Wrapper.result_resp:type_name -> ResultResponse
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_messages_proto_init() }
@@ -481,12 +812,16 @@ func file_messages_proto_init() {
 	if File_messages_proto != nil {
 		return
 	}
-	file_messages_proto_msgTypes[5].OneofWrappers = []any{
+	file_messages_proto_msgTypes[9].OneofWrappers = []any{
 		(*Wrapper_Response)(nil),
 		(*Wrapper_StorageReq)(nil),
 		(*Wrapper_RetrievalReq)(nil),
 		(*Wrapper_RetrievalResp)(nil),
 		(*Wrapper_Checksum)(nil),
+		(*Wrapper_LogTask)(nil),
+		(*Wrapper_LogResult)(nil),
+		(*Wrapper_ResultReq)(nil),
+		(*Wrapper_ResultResp)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -494,7 +829,7 @@ func file_messages_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_messages_proto_rawDesc), len(file_messages_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
